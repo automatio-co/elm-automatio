@@ -1,0 +1,22 @@
+{
+    "type": "package",
+    "name": "automatio-co/elm-automatio",
+    "summary": "Ask the web in plain words and decode the answer into your own types",
+    "license": "MIT",
+    "version": "1.0.0",
+    "exposed-modules": [
+        "Automatio",
+        "Automatio.Columns"
+    ],
+    "elm-version": "0.19.0 <= v < 0.20.0",
+    "dependencies": {
+        "elm/core": "1.0.0 <= v < 2.0.0",
+        "elm/http": "2.0.0 <= v < 3.0.0",
+        "elm/json": "1.1.0 <= v < 2.0.0",
+        "elm/time": "1.0.0 <= v < 2.0.0",
+        "elm/url": "1.0.0 <= v < 2.0.0"
+    },
+    "test-dependencies": {
+        "elm-explorations/test": "2.0.0 <= v < 3.0.0"
+    }
+}

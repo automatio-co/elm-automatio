@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { elm: 0.19.1, file: binary-for-linux-64-bit, test: 0.19.1-revision9 }
+          - { elm: 0.19.3, file: elm-0.19.3-linux-x64, test: 0.19.3-0 }
+          - { elm: 0.19.4, file: elm-0.19.4-linux-x64, test: "" }
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Elm
+        run: |
+          mkdir "$HOME/elm" && curl -fsSL "https://github.com/elm/compiler/releases/download/${{ matrix.elm }}/${{ matrix.file }}.gz" | gunzip > "$HOME/elm/elm"
+          chmod +x "$HOME/elm/elm" && echo "$HOME/elm" >> "$GITHUB_PATH"
+          sed -i 's/"elm-version": "0.19.3"/"elm-version": "${{ matrix.elm }}"/' test-http/elm.json examples/elm.json
+      - run: elm make --docs=docs.json
+      - if: matrix.test != ''
+        run: npx --yes elm-test@${{ matrix.test }} --compiler "$HOME/elm/elm"
+      - run: npm install --silent && npm test --silent
+        working-directory: test-http
+      - run: elm make src/Main.elm --optimize --output=../site/main.js && cp index.html ../site/
+        working-directory: examples
+      - if: matrix.elm == '0.19.3'
+        run: npx --yes elm-format --validate src tests test-http/src examples/src
+      - if: matrix.elm == '0.19.3' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  page:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

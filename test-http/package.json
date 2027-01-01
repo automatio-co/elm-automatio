@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "elm make src/Main.elm --output=main.js && node -e \"fs.renameSync('main.js', 'main.cjs')\"",
+    "test": "npm run build && node run.mjs"
+  },
+  "dependencies": {
+    "xhr2": "0.2.1"
+  }
+}
