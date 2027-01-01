@@ -15,7 +15,6 @@ jobs:
           - { elm: 0.19.3, file: elm-0.19.3-linux-x64, test: 0.19.3-0 }
           - { elm: 0.19.4, file: elm-0.19.4-linux-x64, test: "" }
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
